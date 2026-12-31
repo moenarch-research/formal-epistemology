@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 260" width="500" height="260" font-family="sans-serif" font-size="13" role="img" aria-label="Pairs of credences as points of a square; the coherent ones lie on the diagonal">
+<rect x="70" y="25" width="200" height="200" fill="var(--panel)" stroke="var(--line)"/>
+<line x1="70" y1="25" x2="270" y2="225" stroke="var(--accent)" stroke-width="3"/>
+<line x1="190" y1="105" x2="170" y2="125" stroke="var(--ink)" stroke-dasharray="4 3"/>
+<circle cx="70" cy="25" r="5" fill="var(--ink)"/><circle cx="270" cy="225" r="5" fill="var(--ink)"/>
+<circle cx="170" cy="125" r="5" fill="var(--accent)"/><circle cx="190" cy="105" r="5" fill="var(--mark)"/>
+<text x="200" y="101" style="text-anchor:start;fill:var(--ink)">(3/5, 3/5)</text><text x="160" y="143" style="text-anchor:end;fill:var(--ink)">(1/2, 1/2)</text>
+<text x="284" y="222" style="text-anchor:start;fill:var(--ink)">the patient is ill: (1, 0)</text><text x="82" y="18" style="text-anchor:start;fill:var(--ink)">the patient is healthy: (0, 1)</text>
+<text x="170" y="248" style="text-anchor:middle;fill:var(--soft)">credence in “ill”</text><text x="52" y="125" transform="rotate(-90 52 125)" style="text-anchor:middle;fill:var(--soft)">credence in “healthy”</text>
+<text x="290" y="85" style="text-anchor:start;fill:var(--accent)">the diagonal is coherent</text>
+</svg>

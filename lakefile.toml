@@ -1,0 +1,26 @@
+name = "FormalEpistemology"
+version = "0.1.0"
+description = "Formal epistemology on finite probability spaces: confirmation, agreement, juries, accuracy and belief"
+keywords = ["logic", "epistemology", "probability", "confirmation theory", "common knowledge"]
+homepage = "https://moenarch-research.github.io/formal-epistemology/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["FormalEpistemology"]
+testDriver = "FormalEpistemologyTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "FormalEpistemology"
+
+[[lean_lib]]
+name = "FormalEpistemologyTest"
+globs = ["FormalEpistemologyTest.+"]
