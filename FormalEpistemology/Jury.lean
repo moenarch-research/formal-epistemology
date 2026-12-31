@@ -65,16 +65,20 @@ def exactly (c : K) (n j : ℕ) : K := prob (votes c n) {v | correct v = j}
 /-- The probability that a majority of `2 k + 1` voters is right. -/
 def majority (c : K) (k : ℕ) : K := prob (votes c (2 * k + 1)) {v | 2 * k + 1 < 2 * correct v}
 
+/-- A majority of `2 k + 1` voters is right iff at least `k + 1` of them are. -/
 theorem majority_eq_atLeast (c : K) (k : ℕ) : majority c k = atLeast c (2 * k + 1) (k + 1) := by
   refine congrArg _ (filter_congr fun v _ => ?_)
   lia
 
 /-! ### Adding a voter -/
 
+/-- The number of voters who are right, after a voter is added. -/
 theorem correct_cons {n : ℕ} (b : Bool) (v : Fin n → Bool) :
     correct (Fin.cons b v : Fin (n + 1) → Bool) = (if b then 1 else 0) + correct v := by
   simp only [correct, card_filter, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ]
 
+/-- The probability of a list of votes is the product of that of the first vote and that of the
+others. -/
 theorem votes_cons (c : K) {n : ℕ} (b : Bool) (v : Fin n → Bool) :
     votes c (n + 1) (Fin.cons b v : Fin (n + 1) → Bool) =
       (if b then c else 1 - c) * votes c n v := by
@@ -89,6 +93,7 @@ theorem sum_votes_succ (c : K) (n : ℕ) (X : (Fin (n + 1) → Bool) → K) :
   simp only [Fin.consEquiv_apply, votes_cons, mul_sum, ite_true, Bool.false_eq_true, ite_false,
     mul_assoc]
 
+/-- The probability that the votes have the property `P`, as a sum over all votes. -/
 theorem prob_votes (c : K) (n : ℕ) (P : (Fin n → Bool) → Prop) [DecidablePred P] :
     prob (votes c n) {v | P v} = ∑ v, votes c n v * if P v then 1 else 0 := by
   simp [prob, sum_filter]
@@ -103,14 +108,18 @@ theorem sum_votes (c : K) (n : ℕ) : ∑ v, votes c n v = 1 := by
     rw [this]
     ring
 
+/-- At least 0 voters are right with probability 1. -/
 theorem atLeast_zero (c : K) (n : ℕ) : atLeast c n 0 = 1 := by
   simp [atLeast, prob, sum_votes]
 
+/-- At least `j + 1` of `n + 1` voters are right if the first one is right and at least `j` of the
+others are, or if the first one is wrong and at least `j + 1` of the others are right. -/
 theorem atLeast_succ (c : K) (n j : ℕ) :
     atLeast c (n + 1) (j + 1) = c * atLeast c n j + (1 - c) * atLeast c n (j + 1) := by
   simp only [atLeast, prob_votes, sum_votes_succ, correct_cons, ite_true, Bool.false_eq_true,
     ite_false, zero_add, add_comm 1, Nat.add_le_add_iff_right]
 
+/-- At least `j` voters are right if exactly `j` are, or at least `j + 1`. -/
 theorem atLeast_eq_add (c : K) (n j : ℕ) : atLeast c n j = exactly c n j + atLeast c n (j + 1) := by
   rw [atLeast, exactly, atLeast, ← prob_union_of_disjoint]
   · refine congrArg _ ?_
@@ -181,6 +190,7 @@ theorem majority_eq_sum (c : K) (k : ℕ) : majority c k =
   · intro i _ j _ hij
     exact disjoint_filter.mpr fun v _ h h' => hij (h.symm.trans h')
 
+/-- A single voter is right with the probability `c`. -/
 @[simp]
 theorem majority_zero (c : K) : majority c 0 = c := by
   simp [majority_eq_sum]
@@ -201,6 +211,7 @@ theorem majority_one_sub (c : K) (k : ℕ) : majority (1 - c) k = 1 - majority c
 
 variable [LinearOrder K] [IsStrictOrderedRing K] {c : K}
 
+/-- If `0 ≤ c ≤ 1`, no list of votes has a negative probability. -/
 theorem votes_nonneg (h₀ : 0 ≤ c) (h₁ : c ≤ 1) (n : ℕ) : 0 ≤ votes c n := fun v =>
   prod_nonneg fun i _ => by split <;> linarith
 
@@ -208,15 +219,18 @@ theorem votes_nonneg (h₀ : 0 ≤ c) (h₁ : c ≤ 1) (n : ℕ) : 0 ≤ votes c
 theorem isDistribution_votes (h₀ : 0 ≤ c) (h₁ : c ≤ 1) (n : ℕ) : IsDistribution (votes c n) :=
   ⟨votes_nonneg h₀ h₁ n, sum_votes c n⟩
 
+/-- If `0 < c < 1`, every number of right votes from `0` to `n` has a positive probability. -/
 theorem exactly_pos (h₀ : 0 < c) (h₁ : c < 1) {n j : ℕ} (hj : j ≤ n) : 0 < exactly c n j := by
   rw [exactly_eq c n j hj]
   have := sub_pos.mpr h₁
   have := Nat.choose_pos hj
   positivity
 
+/-- The probability that a majority is right is not negative. -/
 theorem majority_nonneg (h₀ : 0 ≤ c) (h₁ : c ≤ 1) (k : ℕ) : 0 ≤ majority c k :=
   prob_nonneg (votes_nonneg h₀ h₁ _) _
 
+/-- The probability that a majority is right is at most 1. -/
 theorem majority_le_one (h₀ : 0 ≤ c) (h₁ : c ≤ 1) (k : ℕ) : majority c k ≤ 1 :=
   prob_le_one (isDistribution_votes h₀ h₁ _) _
 

@@ -58,8 +58,10 @@ variable {Ω ι : Type*}
 /-- The event that the agent with the partition `r` knows `E`. -/
 def Knows (r : Setoid Ω) (E : Set Ω) : Set Ω := {ω | ∀ ω', r ω ω' → ω' ∈ E}
 
+/-- What is known is true. -/
 theorem Knows.subset (r : Setoid Ω) (E : Set Ω) : Knows r E ⊆ E := fun ω h => h ω (r.refl ω)
 
+/-- Who knows an event knows every event that follows from it. -/
 theorem Knows.mono (r : Setoid Ω) {E F : Set Ω} (h : E ⊆ F) : Knows r E ⊆ Knows r F :=
   fun _ hω ω' h' => h (hω ω' h')
 
@@ -83,8 +85,10 @@ def CommonKnowledge : Set Ω := Knows (⨆ i, r i) E
 
 variable {r E}
 
+/-- Everybody knows `E` at `ω` iff `E` holds at all worlds that some agent cannot tell from `ω`. -/
 theorem mem_everybody {ω : Ω} : ω ∈ Everybody r E ↔ ∀ i ω', r i ω ω' → ω' ∈ E := Set.mem_iInter
 
+/-- If everybody knows an event, everybody knows every event that follows from it. -/
 theorem Everybody.mono {F : Set Ω} (h : E ⊆ F) : Everybody r E ⊆ Everybody r F :=
   Set.iInter_mono fun i => Knows.mono (r i) h
 
@@ -179,6 +183,8 @@ variable {Ω K : Type*} [Fintype Ω] [DecidableEq Ω] [Field K]
 def condExpect (p : Ω → K) (X : Ω → K) (B : Finset Ω) : K := (∑ ω ∈ B, p ω * X ω) / prob p B
 
 omit [Fintype Ω] in
+/-- The conditional probability of an event is the conditional expectation of its indicator
+function. -/
 theorem condExpect_ite (p : Ω → K) (A B : Finset Ω) :
     condExpect p (fun ω => if ω ∈ A then 1 else 0) B = cond p A B := by
   simp only [condExpect, cond, prob, mul_ite, mul_one, mul_zero, sum_ite_mem, inter_comm]
