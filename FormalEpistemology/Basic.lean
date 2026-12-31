@@ -76,15 +76,18 @@ def expect [Fintype Ω] (p : Ω → K) (X : Ω → K) : K := ∑ ω, p ω * X ω
 /-- The event that the observation `f` has the value `s`. -/
 def evidence [Fintype Ω] [DecidableEq S] (f : Ω → S) (s : S) : Finset Ω := {ω | f ω = s}
 
+/-- A world is in the event `evidence f s` iff `s` is observed there. -/
 @[simp]
 theorem mem_evidence [Fintype Ω] [DecidableEq S] {f : Ω → S} {s : S} {ω : Ω} :
     ω ∈ evidence f s ↔ f ω = s := by simp [evidence]
 
 /-! ### Probabilities -/
 
+/-- The impossible event has probability 0. -/
 @[simp]
 theorem prob_empty (p : Ω → K) : prob p ∅ = 0 := rfl
 
+/-- The probability of an event with one world is the probability of the world. -/
 @[simp]
 theorem prob_singleton (p : Ω → K) (ω : Ω) : prob p {ω} = p ω := sum_singleton _ _
 
@@ -92,12 +95,16 @@ section DecidableEq
 
 variable [DecidableEq Ω] (p : Ω → K) (A B C : Finset Ω)
 
+/-- The probabilities of events that exclude each other add up. -/
 theorem prob_union_of_disjoint {A B : Finset Ω} (h : Disjoint A B) :
     prob p (A ∪ B) = prob p A + prob p B := sum_union h
 
+/-- The probability of `A` is that of `A` with `B` plus that of `A` without `B`. -/
 theorem prob_inter_add_sdiff : prob p (A ∩ B) + prob p (A \ B) = prob p A :=
   sum_inter_add_sum_sdiff A B p
 
+/-- The probabilities of a union and an intersection have the same sum as those of the two
+events. -/
 theorem prob_union_add_inter : prob p (A ∪ B) + prob p (A ∩ B) = prob p A + prob p B :=
   sum_union_inter
 
@@ -117,14 +124,18 @@ section Order
 
 variable {p : Ω → K}
 
+/-- No event has a negative probability. -/
 theorem prob_nonneg (hp : 0 ≤ p) (A : Finset Ω) : 0 ≤ prob p A := sum_nonneg fun ω _ => hp ω
 
+/-- An event that follows from another is at least as probable. -/
 theorem prob_mono (hp : 0 ≤ p) {A B : Finset Ω} (h : A ⊆ B) : prob p A ≤ prob p B :=
   sum_le_sum_of_subset_of_nonneg h fun ω _ _ => hp ω
 
+/-- An event is at least as probable as each of its worlds. -/
 theorem le_prob (hp : 0 ≤ p) {A : Finset Ω} {ω : Ω} (h : ω ∈ A) : p ω ≤ prob p A :=
   single_le_sum (fun ω _ => hp ω) h
 
+/-- An event has probability 0 if an event that follows from it has. -/
 theorem prob_eq_zero_of_subset (hp : 0 ≤ p) {A B : Finset Ω} (h : A ⊆ B) (hB : prob p B = 0) :
     prob p A = 0 :=
   le_antisymm ((prob_mono hp h).trans_eq hB) (prob_nonneg hp A)
@@ -132,12 +143,15 @@ theorem prob_eq_zero_of_subset (hp : 0 ≤ p) {A B : Finset Ω} (h : A ⊆ B) (h
 variable [Fintype Ω]
 
 omit [IsStrictOrderedRing K] in
+/-- The certain event has probability 1. -/
 theorem prob_univ (hp : IsDistribution p) : prob p univ = 1 := hp.2
 
+/-- No event has a probability above 1. -/
 theorem prob_le_one (hp : IsDistribution p) (A : Finset Ω) : prob p A ≤ 1 :=
   (prob_mono hp.1 (subset_univ A)).trans_eq (prob_univ hp)
 
 omit [IsStrictOrderedRing K] in
+/-- The probability of the negation of `A` is `1 - P(A)`. -/
 theorem prob_compl [DecidableEq Ω] (hp : IsDistribution p) (A : Finset Ω) :
     prob p Aᶜ = 1 - prob p A := by
   rw [eq_sub_iff_add_eq', ← prob_univ hp]
@@ -158,9 +172,11 @@ theorem cond_mul_prob (hp : 0 ≤ p) (A B : Finset Ω) :
   · rw [h, mul_zero, prob_eq_zero_of_subset hp inter_subset_right h]
   · exact div_mul_cancel₀ _ h
 
+/-- No conditional probability is negative. -/
 theorem cond_nonneg (hp : 0 ≤ p) (A B : Finset Ω) : 0 ≤ cond p A B :=
   div_nonneg (prob_nonneg hp _) (prob_nonneg hp _)
 
+/-- No conditional probability is above 1. -/
 theorem cond_le_one (hp : 0 ≤ p) (A B : Finset Ω) : cond p A B ≤ 1 :=
   div_le_one_of_le₀ (prob_mono hp inter_subset_right) (prob_nonneg hp _)
 
@@ -199,6 +215,8 @@ theorem sum_evidence (X : Ω → K) : ∑ s, ∑ ω ∈ evidence f s, X ω = ∑
   sum_fiberwise_of_maps_to (fun _ _ => mem_univ _) X
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- The probability of `A` is the sum of its probabilities together with each value of an
+observation. -/
 theorem sum_prob_inter_evidence [DecidableEq Ω] (A : Finset Ω) :
     ∑ s, prob p (A ∩ evidence f s) = prob p A := by
   rw [prob_eq_sum, ← sum_evidence f]
@@ -206,6 +224,7 @@ theorem sum_prob_inter_evidence [DecidableEq Ω] (A : Finset Ω) :
   rw [prob, inter_comm, ← sum_ite_mem]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- The probabilities of the values of an observation add up to the sum of all probabilities. -/
 theorem sum_prob_evidence : ∑ s, prob p (evidence f s) = ∑ ω, p ω := sum_evidence f p
 
 variable {p}

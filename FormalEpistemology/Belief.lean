@@ -50,6 +50,7 @@ def Believes (p : Ω → K) (t : K) (A : Finset Ω) : Prop := t ≤ prob p A
 instance (p : Ω → K) (t : K) (A : Finset Ω) : Decidable (Believes p t A) :=
   inferInstanceAs (Decidable (t ≤ prob p A))
 
+/-- Belief is closed under consequences of a single believed event. -/
 theorem Believes.mono (hp : 0 ≤ p) {A B : Finset Ω} (h : A ⊆ B) (hA : Believes p t A) :
     Believes p t B := hA.trans (prob_mono hp h)
 
@@ -96,6 +97,7 @@ end Bounds
 /-- The distribution on three worlds with the probabilities `x`, `(1 - x) / 2` and `(1 - x) / 2`. -/
 def threeWorlds (x : K) : Fin 3 → K := ![x, (1 - x) / 2, (1 - x) / 2]
 
+/-- `threeWorlds x` is a distribution for every `x` from 0 to 1. -/
 theorem isDistribution_threeWorlds {x : K} (h₀ : 0 ≤ x) (h₁ : x ≤ 1) :
     IsDistribution (threeWorlds x) := by
   have h : 0 ≤ (1 - x) / 2 := by linarith
@@ -133,10 +135,13 @@ theorem closed_under_conjunction_iff (t : K) :
 the ticket `i` wins. -/
 def fair (K : Type*) [Field K] (n : ℕ) : Fin n → K := fun _ => 1 / n
 
+/-- A fair lottery with at least one ticket is a distribution. -/
 theorem isDistribution_fair {n : ℕ} (hn : n ≠ 0) : IsDistribution (fair K n) :=
   ⟨fun _ => by unfold fair; positivity, by simp [fair, hn]⟩
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- In a fair lottery with `n` tickets the probability that the winning ticket is in `A` is the
+number of tickets in `A`, divided by `n`. -/
 theorem prob_fair (n : ℕ) (A : Finset (Fin n)) : prob (fair K n) A = #A / n := by
   simp [prob, fair, div_eq_mul_inv]
 
@@ -145,6 +150,7 @@ theorem prob_loses {n : ℕ} (i : Fin n) : prob (fair K n) {i}ᶜ = 1 - 1 / n :=
   have : NeZero n := ⟨i.pos.ne'⟩
   rw [prob_compl (isDistribution_fair this.out), prob_singleton, fair]
 
+/-- It is impossible that all tickets lose. -/
 theorem inf_loses (n : ℕ) : (univ.inf fun i : Fin n => ({i}ᶜ : Finset (Fin n))) = ∅ := by
   ext i
   simp [mem_inf]

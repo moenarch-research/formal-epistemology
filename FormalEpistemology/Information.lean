@@ -65,6 +65,8 @@ def informed (p : Ω → K) (u : Act → Ω → K) (f : Ω → S) : K :=
     univ.sup' univ_nonempty fun a => condExpect p (u a) (evidence f s)
 
 omit [Fintype Ω] in
+/-- `P(B)` times the expectation of `X` given `B` is the part of the expectation of `X` that `B`
+contributes, also if `P(B) = 0`. -/
 theorem prob_mul_condExpect (hp : 0 ≤ p) (X : Ω → K) (B : Finset Ω) :
     prob p B * condExpect p X B = ∑ ω ∈ B, p ω * X ω := by
   rcases eq_or_ne (prob p B) 0 with h | h

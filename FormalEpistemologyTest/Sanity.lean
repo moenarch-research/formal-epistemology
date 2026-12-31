@@ -210,4 +210,115 @@ example : ∃ ω, 0 < die ω ∧ ∀ i ∈ (univ : Finset (Fin 3)), ω ∈ ({Fin
   exists_mem_of_believes (t := 5 / 6) ⟨by rw [Pi.le_def]; decide +kernel, by decide +kernel⟩ _ _
     (by decide +kernel) (by norm_num)
 
+/-! ### Conditioning and expectation -/
+
+/-- After the observation that the number is even, the three even faces have the probability 1/3 and
+the others 0. -/
+example : (given die {1, 3, 5}) = ![0, 1 / 3, 0, 1 / 3, 0, 1 / 3] := by decide +kernel
+
+/-- Conditioning on what is certain changes nothing. Conditioning on the empty event does not give a
+distribution. -/
+example : (given die univ) = die ∧ (given die ∅) = 0 := by decide +kernel
+
+/-- The mean of a die is 7/2, and 5 if it shows more than 3. -/
+example : expect die (fun ω => ω.val + 1) = 7 / 2 ∧
+    condExpect die (fun ω => ω.val + 1) {3, 4, 5} = 5 := by decide +kernel
+
+/-! ### The models that separate the measures -/
+
+/-- The evidence in both models is `{0, 1, 2}`. In `modelA` the difference is larger for `{0, 1,
+3}`, and the ratio and the likelihood ratio are larger for `{0}`. -/
+example : [{0, 1, 3}, {0}].map (difference modelA {0, 1, 2}) = [5 / 21, 4 / 21] ∧
+    [{0, 1, 3}, {0}].map (ratio modelA {0, 1, 2}) = [14 / 9, 7 / 3] ∧
+    [{0, 1, 3}, {0}].map (likelihood modelA {0, 1, 2}) = [8 / 3, 3] := by decide +kernel
+
+/-- In `modelB` the ratio is larger for `{0}`, and the likelihood ratio for `{0, 2, 3}`. -/
+example : [{0}, {0, 2, 3}].map (ratio modelB {0, 1, 2}) = [7 / 4, 21 / 16] ∧
+    [{0}, {0, 2, 3}].map (likelihood modelB {0, 1, 2}) = [2, 9 / 4] := by decide +kernel
+
+/-! ### Common knowledge as a fixed point -/
+
+/-- Two agents and three worlds: the first cannot tell `0` from `1`, the second `1` from `2`. -/
+def line (b : Bool) : Setoid (Fin 3) :=
+  Setoid.ker fun ω => if b then decide (ω = 2) else decide (ω = 0)
+
+instance (b : Bool) (ω ω' : Fin 3) : Decidable (line b ω ω') :=
+  inferInstanceAs (Decidable ((if b then decide (ω = 2) else decide (ω = 0)) =
+    if b then decide (ω' = 2) else decide (ω' = 0)))
+
+/-- One step takes `{0, 1}` to what is in it and known to everybody to be in it: only `0`. The next
+step takes `{0}` to the empty set. So nobody has common knowledge of `{0, 1}`, although at `0`
+everybody knows it. -/
+example : commonStep line {0, 1} {0, 1} = {0} ∧ commonStep line {0, 1} {0} = ∅ ∧
+    CommonKnowledge line {0, 1} = ∅ := by
+  have h₁ : commonStep line {0, 1} {0, 1} = {0} := by
+    ext ω
+    change ω ∈ ({0, 1} : Set (Fin 3)) ∩ Everybody line _ ↔ _
+    simp only [Set.mem_inter_iff, mem_everybody]
+    revert ω
+    decide
+  have h₂ : commonStep line {0, 1} {0} = ∅ := by
+    ext ω
+    change ω ∈ ({0, 1} : Set (Fin 3)) ∩ Everybody line _ ↔ _
+    simp only [Set.mem_inter_iff, mem_everybody]
+    revert ω
+    decide
+  refine ⟨h₁, h₂, Set.subset_empty_iff.mp ?_⟩
+  -- the greatest fixed point is below its images under the steps
+  rw [commonKnowledge_eq_gfp]
+  have h₀ : (commonStep line {0, 1}).gfp ≤ {0, 1} := by
+    rw [← OrderHom.map_gfp]
+    exact Set.inter_subset_left
+  calc (commonStep line {0, 1}).gfp = commonStep line {0, 1} (commonStep line {0, 1}
+        (commonStep line {0, 1} (commonStep line {0, 1}).gfp)) := by simp only [OrderHom.map_gfp]
+    _ ≤ commonStep line {0, 1} (commonStep line {0, 1} (commonStep line {0, 1} {0, 1})) :=
+        (commonStep line {0, 1}).mono ((commonStep line {0, 1}).mono
+          ((commonStep line {0, 1}).mono h₀))
+    _ ≤ ∅ := by
+        rw [h₁, h₂]
+        exact fun ω h => h.1.elim (fun h' => (mem_everybody.mp h.2 true ω rfl).elim)
+          fun h' => (mem_everybody.mp h.2 true ω rfl).elim
+
+/-- What is certain is common knowledge, and it is a fixed point of the step. -/
+example : commonStep line Set.univ Set.univ = Set.univ ∧
+    CommonKnowledge line Set.univ = Set.univ :=
+  ⟨Set.eq_univ_of_forall fun _ => ⟨trivial, mem_everybody.mpr fun _ _ _ => trivial⟩,
+    Set.eq_univ_of_forall fun _ _ _ => trivial⟩
+
+/-! ### Plans and scores -/
+
+/-- A coin is thrown, and the proposition is that it shows heads. Four plans with their expected
+scores: to believe what one sees, 0; to keep the credence 1/2, 1/4; to believe the opposite, 1; and
+to be certain of heads whatever one sees, 1/2. -/
+example : [fun s _ => if s then 1 else 0, fun _ _ => 1 / 2, fun s _ => if s then 0 else 1,
+      fun _ _ => 1].map (planScore (fun _ : Bool => (1 / 2 : ℚ))
+        (fun _ : Unit => {true}) fun ω => ω) = [0, 1 / 4, 1, 1 / 2] := by decide +kernel
+
+/-- An agent who sees nothing has only one credence, and the expected score of the plan is that of
+the credence. -/
+example (c : ℚ) : planScore die (fun _ : Unit => {4, 5}) (fun _ => ()) (fun _ _ => c) =
+    expect die (brier (fun _ : Unit => {4, 5}) fun _ => c) := rfl
+
+/-- For an event and its negation, the coherent credences are the pairs of numbers that are not
+negative and have the sum 1. -/
+theorem mem_coherentSet_iff (c : EuclideanSpace ℝ Bool) :
+    c ∈ coherentSet (fun b : Bool => {b}) ↔ 0 ≤ c true ∧ 0 ≤ c false ∧ c true + c false = 1 := by
+  constructor
+  · rintro ⟨p, hp, h⟩
+    simp only [prob_singleton] at h
+    rw [h, h, ← Fintype.sum_bool]
+    exact ⟨hp.1 _, hp.1 _, hp.2⟩
+  · rintro ⟨h₁, h₂, h₃⟩
+    exact ⟨c, ⟨by rintro (_ | _) <;> assumption, (Fintype.sum_bool _).trans h₃⟩,
+      fun i => (prob_singleton _ i).symm⟩
+
+/-! ### Counting votes -/
+
+/-- With 3 voters of competence 2/3: at least one is right except with the probability 1/27, at
+least two are right with the probability 20/27, and all three with 8/27. Never are four of three
+right. -/
+example : [0, 1, 2, 3, 4].map (atLeast (2 / 3 : ℚ) 3) = [1, 26 / 27, 20 / 27, 8 / 27, 0] ∧
+    [0, 1, 2, 3, 4].map (exactly (2 / 3 : ℚ) 3) = [1 / 27, 6 / 27, 12 / 27, 8 / 27, 0] := by
+  decide +kernel
+
 end FormalEpistemologyTest.Sanity

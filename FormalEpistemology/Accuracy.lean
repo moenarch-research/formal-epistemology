@@ -114,6 +114,7 @@ theorem sum_mul_brier (hp : 0 ≤ p) (A : ι → Finset Ω) (c : ι → K) (B : 
   rw [sum_comm, sum_congr rfl fun i _ => key i, sum_add_distrib, sum_comm]
 
 omit [IsStrictOrderedRing K] in
+/-- To condition on the certain event changes no probability. -/
 theorem cond_univ (hp : IsDistribution p) (A : Finset Ω) : cond p A univ = prob p A := by
   rw [cond, prob_univ hp, inter_univ, div_one]
 
@@ -150,6 +151,7 @@ section Real
 def coherentSet (A : ι → Finset Ω) : Set (EuclideanSpace ℝ ι) := {c | Coherent A c}
 
 omit [Fintype ι] [DecidableEq Ω] in
+/-- The probability distributions on a finite type form a compact set. -/
 theorem isCompact_distributions : IsCompact {p : Ω → ℝ | IsDistribution p} := by
   have h : {p : Ω → ℝ | IsDistribution p} = Set.Icc 0 1 ∩ {p | ∑ ω, p ω = 1} := by
     ext p
@@ -159,6 +161,7 @@ theorem isCompact_distributions : IsCompact {p : Ω → ℝ | IsDistribution p} 
   exact isCompact_Icc.inter_right (isClosed_eq (by fun_prop) continuous_const)
 
 omit [DecidableEq Ω] [Fintype ι] in
+/-- The coherent credence functions form a compact set. -/
 theorem isCompact_coherentSet (A : ι → Finset Ω) : IsCompact (coherentSet A) := by
   have h : coherentSet A = (fun p : Ω → ℝ => WithLp.toLp 2 fun i => prob p (A i)) ''
       {p | IsDistribution p} := by
@@ -174,6 +177,7 @@ theorem isCompact_coherentSet (A : ι → Finset Ω) : IsCompact (coherentSet A)
   fun_prop
 
 omit [DecidableEq Ω] [Fintype ι] in
+/-- The coherent credence functions form a convex set. -/
 theorem convex_coherentSet (A : ι → Finset Ω) : Convex ℝ (coherentSet A) := by
   rintro c ⟨p, hp, hc⟩ c' ⟨p', hp', hc'⟩ a b ha hb hab
   refine ⟨fun ω => a * p ω + b * p' ω, ⟨fun ω => ?_, ?_⟩, fun i => ?_⟩
@@ -244,6 +248,7 @@ def planScore (p : Ω → K) (A : ι → Finset Ω) (f : Ω → S) (q : S → ι
   expect p fun ω => brier A (q (f ω)) ω
 
 omit [IsStrictOrderedRing K] [LinearOrder K] in
+/-- The expected score of a plan, grouped by what is observed. -/
 theorem planScore_eq (p : Ω → K) (A : ι → Finset Ω) (f : Ω → S) (q : S → ι → K) :
     planScore p A f q = ∑ s, ∑ ω ∈ evidence f s, p ω * brier A (q s) ω := by
   rw [planScore, expect, ← sum_evidence f]

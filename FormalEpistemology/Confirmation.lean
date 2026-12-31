@@ -82,11 +82,13 @@ instance : Decidable (Disconfirms p E H) := inferInstanceAs (Decidable (_ < _))
 variable [IsStrictOrderedRing K]
 
 omit [Fintype Ω] in
+/-- `E` confirms `H` iff the two events are positively correlated: `P(H) P(E) < P(H ∩ E)`. -/
 theorem confirms_iff (hE : 0 < prob p E) :
     Confirms p E H ↔ prob p H * prob p E < prob p (H ∩ E) := by
   rw [Confirms, cond, lt_div_iff₀ hE]
 
 omit [Fintype Ω] in
+/-- `E` disconfirms `H` iff the two events are negatively correlated: `P(H ∩ E) < P(H) P(E)`. -/
 theorem disconfirms_iff (hE : 0 < prob p E) :
     Disconfirms p E H ↔ prob p (H ∩ E) < prob p H * prob p E := by
   rw [Disconfirms, cond, div_lt_iff₀ hE]
@@ -98,6 +100,7 @@ theorem confirms_comm (hE : 0 < prob p E) (hH : 0 < prob p H) :
   rw [confirms_iff hE, confirms_iff hH, mul_comm, inter_comm]
 
 omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- The conditional probability of the negation of `H` is `1 - P(H | E)`. -/
 theorem cond_compl (hE : prob p E ≠ 0) :
     cond p Hᶜ E = 1 - cond p H E := by
   rw [cond, cond, eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq hE, add_comm, inter_comm,
@@ -169,9 +172,11 @@ def modelA : Fin 5 → ℚ := ![1 / 7, 1 / 7, 1 / 7, 1 / 7, 3 / 7]
 /-- Another distribution on five worlds. -/
 def modelB : Fin 5 → ℚ := ![1 / 7, 1 / 7, 2 / 7, 1 / 7, 2 / 7]
 
+/-- `modelA` is a distribution. -/
 theorem isDistribution_modelA : IsDistribution modelA :=
   ⟨by rw [Pi.le_def]; decide +kernel, by decide +kernel⟩
 
+/-- `modelB` is a distribution. -/
 theorem isDistribution_modelB : IsDistribution modelB :=
   ⟨by rw [Pi.le_def]; decide +kernel, by decide +kernel⟩
 
